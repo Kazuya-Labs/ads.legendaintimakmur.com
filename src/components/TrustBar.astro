@@ -1,0 +1,54 @@
+---
+import { Icon } from "astro-icon/components";
+
+// STRIP TRUST: bukti kredibilitas dari fakta yang sudah terverifikasi di copy
+const trustPoints = [
+  {
+    title: "100% Real Gudang & Fisik",
+    desc: "Bukan dropshipper tangan ke-2",
+    icon: "mdi:warehouse",
+  },
+  {
+    title: "Supplier Tangan Pertama",
+    desc: "Harga langsung dari titik pusat",
+    icon: "mdi:handshake",
+  },
+  {
+    title: "SLA Respons Cepat",
+    desc: "Senin - Sabtu, 08.00 - 17.00 WIB",
+    icon: "mdi:clock-fast",
+  },
+  {
+    title: "Legalitas PT",
+    desc: "PT Legenda Inti Makmur",
+    icon: "mdi:file-certificate",
+  },
+];
+---
+
+<section
+  class="border-b border-slate-200/60 bg-white"
+  aria-label="Jaminan layanan"
+>
+  <div class="mx-auto max-w-7xl px-6 py-6">
+    <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      {
+        trustPoints.map((point) => (
+          <div class="flex items-start gap-3">
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+              <Icon name={point.icon} class="h-5 w-5" />
+            </span>
+            <div>
+              <p class="text-xs font-bold text-slate-900 leading-tight">
+                {point.title}
+              </p>
+              <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">
+                {point.desc}
+              </p>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>

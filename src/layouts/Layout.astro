@@ -16,6 +16,49 @@ const {
 } = Astro.props;
 
 const absoluteImageUrl = new URL(image, Astro.url.origin).href;
+
+// JSON-LD: Data terstruktur lokal untuk optimasi SEO Google (Organization + LocalBusiness)
+const localBusinessSchema = {
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "@id": "https://ads.legendaintimakmur.com/#organization",
+  name: "PT Legenda Inti Makmur",
+  description:
+    "Supplier & grosir tangan pertama alat kebersihan dan perabot rumah tangga di Pekuncen, Banyumas. Melayani pengiriman kargo nasional.",
+  url: "https://ads.legendaintimakmur.com",
+  image: absoluteImageUrl,
+  logo: "https://ads.legendaintimakmur.com/og-image.png",
+  telephone: "+6282221155363",
+  priceRange: "Rp",
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "Jl. Kantil No.10, Legok, Pekuncen",
+    addressLocality: "Kecamatan Pekuncen",
+    addressRegion: "Kabupaten Banyumas",
+    postalCode: "53164",
+    addressCountry: "ID",
+  },
+  geo: {
+    "@type": "GeoCoordinates",
+    latitude: -7.379366,
+    longitude: 109.082045,
+  },
+  openingHoursSpecification: {
+    "@type": "OpeningHoursSpecification",
+    dayOfWeek: [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+    ],
+    opens: "08:00",
+    closes: "17:00",
+  },
+  areaServed: "Indonesia",
+  sameAs: ["https://whatsapp.com/channel/0029Vb4TIMyElagsK3Rnjh2L"],
+};
 ---
 
 <!doctype html>
@@ -25,6 +68,13 @@ const absoluteImageUrl = new URL(image, Astro.url.origin).href;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#1d4ed8" />
+
+    <!-- Data Terstruktur SEO Lokal (Organization & LocalBusiness) -->
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify(localBusinessSchema)}
+    />
 
     <!-- Favicon & Icons Resmi -->
     <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
@@ -50,6 +100,9 @@ const absoluteImageUrl = new URL(image, Astro.url.origin).href;
     <meta property="og:description" content={description} />
     <meta property="og:image" content={absoluteImageUrl} />
     <meta property="og:image:alt" content={`Gambar pratinjau untuk ${title}`} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:locale" content="id_ID" />
     <meta property="og:site_name" content="PT Legenda Inti Makmur" />
 
@@ -123,16 +176,21 @@ const absoluteImageUrl = new URL(image, Astro.url.origin).href;
           const contentName =
             targetElemen.getAttribute("data-pixel-name") || "";
 
-          // Daftar Event Standar Meta Anda
-          const daftarEventStandar = ["Contact", "Lead","ClickInternalNav","clickInternalNav"];
+          // Daftar Event Standar Meta (semua atribut data-pixel-event wajib pakai kanonik ini)
+          const daftarEventStandar = [
+            "Contact",
+            "Lead",
+            "ViewContent",
+            "ClickInternalNav",
+          ];
 
           if (daftarEventStandar.includes(eventName)) {
             w.fbq("track", eventName, { content_name: contentName });
           } else {
             w.fbq("trackCustom", eventName, {
               button_name: contentName,
-              conten_type : contentName,
-              content_name:contentName,
+              conten_type: contentName,
+              content_name: contentName,
               target_anchor: targetElemen.getAttribute("href") || "",
             });
           }

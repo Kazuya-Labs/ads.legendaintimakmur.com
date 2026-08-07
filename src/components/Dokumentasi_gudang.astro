@@ -1,13 +1,35 @@
 ---
-import FacebookVideo from "./ui/FacebookVideo.astro";
+import VideoEmbed from "./ui/VideoEmbed.astro";
+import { Icon } from "astro-icon/components";
+import pengirimanNtt from "../assets/images/pengiriman-ntt.jpg";
 
-// DATA LINK REEL DOKUMENTASI RESMI DARI FACEBOOK REEL CLIENT
-const links = ["https://web.facebook.com/reel/2427637867711251"];
+// DATA VIDEO DOKUMENTASI RIIL
+// CARA MENAMBAH: cukup tambahkan 1 baris baru di array `videos` di bawah.
+// type diisi otomatis dari URL (mp4 / youtube / facebook). Aspek video:
+//   "16/9" (mp4 & youtube) atau "9/16" (reel facebook).
+// Untuk video mp4, isi `poster` dengan hasil import gambar (contoh di bawah)
+// agar foto bukti selalu tampil sebelum video dimuat.
+const videos = [
+  {
+    title: "Aktivitas Distribusi di Gudang Pusat",
+    wilayah: "Pekuncen, Banyumas",
+    badge: "Video Riil",
+    aspect: "9/16",
+    url: "https://web.facebook.com/reel/2427637867711251",
+  },
+  {
+    title: "Packing Kargo Nasional",
+    wilayah: "Sumatera, Kalimantan, Sulawesi hingga NTT",
+    badge: "Kargo Nasional",
+    aspect: "16/9",
+    url: "https://files.catbox.moe/r5u6mf.mp4",
+  },
+];
 ---
 
 <section
-  id="dokumentasi-gudang"
-  class="bg-slate-50 py-20 lg:py-24 border-b border-slate-200/60"
+  id="dokumentasi"
+  class="bg-slate-50 py-20 lg:py-24 border-b border-slate-200/60 scroll-mt-24"
 >
   <div class="mx-auto max-w-7xl px-6">
     <!-- HEADER UTAMA SECTION -->
@@ -15,7 +37,7 @@ const links = ["https://web.facebook.com/reel/2427637867711251"];
       <span
         class="text-xs font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-3 py-1.5 rounded-full"
       >
-        Bukti Fisik Gudang
+        Bukti Fisik & Dokumentasi
       </span>
       <h2
         class="mt-4 text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-snug"
@@ -27,36 +49,59 @@ const links = ["https://web.facebook.com/reel/2427637867711251"];
         class="mt-2 text-xs sm:text-sm text-slate-500 max-w-xl mx-auto leading-relaxed"
       >
         Tonton langsung cuplikan dokumentasi riil aktivitas harian pembongkaran,
-        sortir stok, dan kesiapan operasional di gudang utama kami.
+        sortir stok, hingga packing pengiriman kargo di gudang utama kami.
       </p>
     </div>
 
-    <!-- TATA LETAK GRID -->
+    <!-- GRID VIDEO DOKUMENTASI (TAMBAH VIDEO CUKUP DENGAN 1 BARIS DI ARRAY) -->
     <div
-      class="mt-14 max-w-4xl mx-auto grid gap-8 grid-cols-1 md:grid-cols-12 items-center"
+      class="mt-14 grid gap-8 grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 max-w-5xl mx-auto"
     >
-      <!-- SISI KIRI: PEMUTAR VIDEO FACEBOOK REEL (DIOPTIMALKAN DENGAN ATRIBUT PIXEL) -->
-      <div class="md:col-span-5 flex justify-center">
-        {
-          links.map((link) => (
+      {
+        videos.map((video) => (
+          <article
+            data-pixel-event="ViewContent"
+            data-pixel-name={`Tonton Video: ${video.title}`}
+            class="group relative flex flex-col rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition-all duration-300 hover:shadow-lg"
+          >
             <div
-              data-pixel-event="ViewContent"
-              data-pixel-name="Tonton Reel Gudang"
-              class="w-full max-w-[280px] p-3 bg-white border border-slate-200 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 group relative cursor-pointer"
+              class={`relative w-full ${
+                video.aspect === "9/16" ? "aspect-[9/16]" : "aspect-video"
+              } overflow-hidden rounded-xl bg-slate-950`}
             >
-              <div class="aspect-[9/16] w-full rounded-xl overflow-hidden bg-slate-950 shadow-inner">
-                <FacebookVideo url={link} />
-              </div>
-              <span class="absolute -top-2 -right-2 text-[9px] font-bold bg-blue-600 text-white px-2 py-1 rounded-md shadow-sm uppercase tracking-wider">
+              <VideoEmbed
+                url={video.url}
+                title={video.title}
+                poster={video.poster}
+              />
+              <span class="absolute left-3 top-3 z-10 rounded-md bg-blue-600 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white shadow-sm">
+                {video.badge}
+              </span>
+              <span class="absolute right-3 top-3 z-10 flex items-center gap-1 rounded-md bg-slate-950/70 px-2 py-0.5 text-[9px] font-bold text-white backdrop-blur-sm">
+                <Icon name="mdi:play-circle" class="h-3 w-3 text-emerald-400" />
                 Video Riil
               </span>
             </div>
-          ))
-        }
-      </div>
+            <div class="px-2 pb-2 pt-4">
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
+                {video.title}
+              </h3>
+              <div class="mt-1 flex items-start gap-1 text-[11px] text-slate-500 font-medium">
+                <Icon
+                  name="mdi:map-marker"
+                  class="h-3.5 w-3.5 text-red-400 shrink-0 mt-0.5"
+                />
+                <span>{video.wilayah}</span>
+              </div>
+            </div>
+          </article>
+        ))
+      }
+    </div>
 
-      <!-- SISI KANAN: POIN VALIDASI FISIK -->
-      <div class="md:col-span-7 space-y-5">
+    <!-- POIN VALIDASI FISIK & CTA -->
+    <div class="mt-14 max-w-5xl mx-auto">
+      <div class="grid gap-5 md:grid-cols-2">
         <div class="p-5 bg-white border border-slate-100 rounded-xl shadow-sm">
           <h3
             class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2"
@@ -66,9 +111,9 @@ const links = ["https://web.facebook.com/reel/2427637867711251"];
             Aktivitas Distribusi Transparan
           </h3>
           <p class="mt-2 text-xs leading-relaxed text-slate-500">
-            Klip video di samping diambil langsung dari dokumentasi halaman
-            resmi media sosial kami. Ini membuktikan rantai distribusi fisik
-            barang di gudang kami bergerak aktif melayani pengiriman harian.
+            Klip video diambil langsung dari dokumentasi resmi kami. Ini
+            membuktikan rantai distribusi fisik barang di gudang bergerak aktif
+            melayani pengiriman harian.
           </p>
         </div>
 
@@ -78,26 +123,35 @@ const links = ["https://web.facebook.com/reel/2427637867711251"];
           </h3>
           <p class="mt-2 text-xs leading-relaxed text-slate-500">
             Tanpa perantara agen fiktif. Seluruh komoditas alat kebersihan rumah
-            tangga, keset bal-balan, dan perabot plastik unik disuplai konstan
-            dari titik pusat logistik kami di Pekuncen, Banyumas.
+            tangga, keset, dan perabot plastik unik disuplai konstan dari titik
+            pusat logistik kami di Pekuncen, Banyumas.
           </p>
         </div>
+      </div>
 
-        <div class="pt-2 text-center md:text-left">
-          <!-- OPTIMASI PIXEL: Ditambahkan pemicu event Contact saat tombol menuju form diklik -->
-
-          <a
-            href="#kontak"
-            data-pixel-event="Contact"
-            data-pixel-name="Klik Cek Prosedur Pengiriman"
-            class="inline-block text-xs font-bold text-blue-600 hover:text-blue-800 transition-colors group/link"
-          >
-            Pelajari Prosedur Pengiriman Grosir Kami <span
-              class="inline-block transform group-hover/link:translate-x-1 transition-transform"
-              >&rarr;</span
-            >
-          </a>
+      <!-- CTA kuat menuju grup & form -->
+      <div
+        class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4 rounded-2xl bg-slate-900 p-6 sm:p-8 text-white"
+      >
+        <div class="flex-1 text-center sm:text-left">
+          <p class="text-sm sm:text-base font-black">
+            Mau lihat video dokumentasi & update stok harian langsung?
+          </p>
+          <p class="text-xs text-slate-400 mt-1">
+            Gabung ke grup grosir WhatsApp kami — update stok & pengiriman
+            di-posting tiap hari.
+          </p>
         </div>
+        <a
+          href="https://chat.whatsapp.com/Bufz5pOsRZsJEAlmZYH0nT?mode=gi"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-pixel-event="Contact"
+          data-pixel-name="Join Grup WA Dokumentasi"
+          class="w-full sm:w-auto rounded-xl bg-emerald-500 px-6 py-3.5 text-center text-sm font-bold text-slate-900 shadow-lg shadow-emerald-500/10 transition-all duration-300 hover:bg-emerald-400"
+        >
+          Gabung Grup WhatsApp Sekarang
+        </a>
       </div>
     </div>
   </div>

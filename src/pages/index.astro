@@ -1,57 +1,61 @@
-
 ---
 // IMPORT UTAMA KOMPONEN LANDING PAGE
 import Layout from "../layouts/Layout.astro";
-import Navbar from '../components/Navbar.astro';
-import Hero from '../components/Hero.astro';
+import Navbar from "../components/Navbar.astro";
+import Hero from "../components/Hero.astro";
 import Tursbar from "../components/Tursbar.astro"; // Komponen Fokus Pelayanan / Keunggulan
-import RekamJejak from '../components/Portfolio.astro'; // Mengubah alias agar sinkron dengan ID #rekam-jejak di Navbar
-import Testimonial from '../components/Testimonial.astro';
-import Kontak from '../components/Kontak.astro';
-import Footer from '../components/Footer.astro';
-import Faq from '../components/Faq.astro';
-import CtaFix from '../components/CtaFix.astro'; // Komponen Floating WhatsApp Button
-import DokumentasiGudang from '../components/Dokumentasi_gudang.astro';
+import RekamJejak from "../components/Portfolio.astro"; // Mengubah alias agar sinkron dengan ID #rekam-jejak di Navbar
+import Testimonial from "../components/Testimonial.astro";
+import Kontak from "../components/Kontak.astro";
+import Footer from "../components/Footer.astro";
+import Faq from "../components/Faq.astro";
+import CtaFix from "../components/CtaFix.astro"; // Komponen Floating WhatsApp Button
+import DokumentasiGudang from "../components/Dokumentasi_gudang.astro";
+import TrustBar from "../components/TrustBar.astro";
+import StickyCta from "../components/StickyCta.astro";
 
 // VARIABEL GLOBAL (Dapat diturunkan ke komponen anak jika diperlukan via Props)
 const whatsapp = "6282221155363";
 ---
 
 <Layout
-  title="Supplier Perabot & Alat Kebersihan Tangan Pertama | PT Legenda Inti Makmur"
-  description="Supplier tangan pertama alat pel, keset, dan perabot unik terlengkap di Banyumas. Stok melimpah, siap kirim kargo nasional. Join grup grosir sekarang!"
+  title="Supplier Alat Kebersihan & Perabot Tangan Pertama di Banyumas | PT Legenda Inti Makmur"
+  description="Supplier & grosir tangan pertama alat pel, keset, dan perabot unik di Pekuncen, Banyumas. Stok melimpah, siap kirim kargo nasional. Join grup grosir sekarang!"
   canonicalURL={String(Astro.url)}
 >
-  
   <!-- Komponen Navigasi Utama -->
   <Navbar />
-  
+
   <!-- Halaman Atas (Hero Section) -->
   <Hero />
-  
+
+  <!-- Strip Jaminan & Kredibilitas (Trust Bar) -->
+  <TrustBar />
+
   <!-- Floating/Sticky CTA Button (WhatsApp Widget) -->
   <CtaFix />
-  
+
   <!-- Fokus Pelayanan & Keunggulan Suplai Grosir -->
   <Tursbar />
-  
+
   <!-- Bukti Fisik Gudang & Facebook Reel Official -->
   <DokumentasiGudang />
-  
+
   <!-- Rekam Jejak Logistik & Distribusi Kargo Nasional -->
   <RekamJejak />
-  
+
   <!-- Ulasan Jujur Pemilik Toko & Agen Daerah -->
   <Testimonial />
-  
+
   <!-- Pertanyaan Umum Seputar Sistem Grosir & MOQ -->
   <Faq />
-  
+
   <!-- Formulir Request Katalog & Peta Lokasi Pekuncen -->
   <Kontak />
-  
+
   <!-- Kaki Halaman & Informasi Legalitas Perusahaan -->
   <Footer />
 
+  <!-- Sticky CTA Bar (Khusus Mobile) -->
+  <StickyCta />
 </Layout>
-

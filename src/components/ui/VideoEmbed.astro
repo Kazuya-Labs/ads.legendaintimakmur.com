@@ -1,0 +1,97 @@
+---
+// KOMPONEN PEMUTAR VIDEO MULTI-FORMAT (AUTO-DETECT DARI URL)
+// - URL .mp4 / .webm langsung  -> tag <video> (ringan, preload="none")
+// - URL YouTube (youtube.com / youtu.be / shorts) -> iframe youtube-nocookie
+// - URL Facebook (reel / post) -> iframe facebook.com/plugins/video.php (tanpa SDK)
+import Video from "./Video.astro";
+import { getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+// `poster` bersifat opsional: string URL atau hasil import gambar
+// (ImageMetadata). Hanya dipakai untuk tipe mp4 agar foto bukti selalu
+// tampil sebelum video (host eksternal) dimuat.
+const {
+  url,
+  title = "Dokumentasi video",
+  aspect = "16/9",
+  poster,
+}: {
+  url: string;
+  title?: string;
+  aspect?: string;
+  poster?: string | ImageMetadata;
+} = Astro.props;
+
+// URL poster teroptimasi (WebP) agar ringan; string URL dipakai langsung.
+let posterUrl: string | undefined;
+if (poster && typeof poster !== "string") {
+  const optimasi = await getImage({ src: poster, width: 960, format: "webp" });
+  posterUrl = optimasi.src;
+} else if (poster) {
+  posterUrl = poster;
+}
+
+// Deteksi tipe dari pola URL (default: mp4)
+function deteksiTipe(url: string): "mp4" | "youtube" | "facebook" {
+  if (/\.(mp4|webm|m3u8)($|\?)/i.test(url)) return "mp4";
+  if (/youtu\.be\/|youtube\.com\/(watch|shorts|embed)/i.test(url))
+    return "youtube";
+  if (/facebook\.com\/|fb\.watch\//i.test(url)) return "facebook";
+  return "mp4";
+}
+
+const tipe = deteksiTipe(url);
+
+// Ekstrak ID YouTube agar bisa dipakai di URL embed tanpa cookie
+function ambilYoutubeId(url: string): string | null {
+  const pola =
+    /(?:youtu\.be\/|v=|\/shorts\/|\/embed\/)([A-Za-z0-9_-]{11})/.exec(url);
+  return pola ? pola[1] : null;
+}
+
+const youtubeId = tipe === "youtube" ? ambilYoutubeId(url) : null;
+const embedYoutubeUrl = youtubeId
+  ? `https://www.youtube-nocookie.com/embed/${youtubeId}`
+  : null;
+
+// URL embed Facebook (plugin resmi, tidak butuh SDK)
+const embedFacebookUrl =
+  tipe === "facebook"
+    ? `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(
+        url,
+      )}&show_text=false`
+    : null;
+---
+
+<div class="relative h-full w-full bg-slate-950">
+  {tipe === "mp4" && <Video src={url} poster={posterUrl} />}
+
+  {
+    tipe === "youtube" && embedYoutubeUrl && (
+      <iframe
+        src={embedYoutubeUrl}
+        title={title}
+        loading="lazy"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen
+        class="absolute inset-0 h-full w-full border-0"
+      />
+    )
+  }
+
+  {
+    tipe === "facebook" && embedFacebookUrl && (
+      <iframe
+        src={embedFacebookUrl}
+        title={title}
+        loading="lazy"
+        allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+        allowfullscreen
+        scrolling="no"
+        frameborder="0"
+        class="absolute inset-0 h-full w-full border-0"
+      />
+    )
+  }
+</div>

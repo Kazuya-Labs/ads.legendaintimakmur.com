@@ -1,15 +1,18 @@
 ---
-// Menerima properti src untuk video dan poster untuk gambar cover
-const { src} = Astro.props
+// Menerima properti src untuk video dan poster untuk gambar cover.
+// Dengan preload="none" + poster, foto tampil seketika dan video (host
+// eksternal) baru dimuat saat tombol play diklik.
+const { src, poster } = Astro.props;
 ---
+
 <div class="w-full h-full relative bg-slate-950">
-  <video 
-    controls 
+  <video
+    controls
     preload="none"
+    poster={poster}
     class="w-full h-full object-cover"
   >
-    <source src={src} type="video/mp4">
+    <source src={src} type="video/mp4" />
     Browser Anda tidak mendukung tag video.
   </video>
 </div>
-

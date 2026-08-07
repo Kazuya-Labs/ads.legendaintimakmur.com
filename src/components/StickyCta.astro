@@ -1,0 +1,41 @@
+---
+import { Icon } from "astro-icon/components";
+
+// STICKY CTA BAR MOBILE: bar aksi tetap di bawah layar agar konversi tinggi di HP.
+// Tersembunyi di layar md+ (di desktop sudah ada CTA di navbar & section).
+const whatsappNumber = "6282221155363";
+const defaultMessage = encodeURIComponent(
+  "Halo Sales PT Legenda Inti Makmur, saya ingin meminta Katalog Harga Grosir terbaru. Bisa dibantu?",
+);
+const waUrl = `https://wa.me/${whatsappNumber}?text=${defaultMessage}`;
+---
+
+<div class="h-16 lg:hidden" aria-hidden="true"></div>
+
+<div
+  class="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur-lg lg:hidden"
+  id="sticky-cta"
+>
+  <div class="flex items-stretch gap-2 px-4 py-3">
+    <a
+      href="#kontak"
+      data-pixel-event="ClickInternalNav"
+      data-pixel-name="Sticky Minta Harga"
+      class="flex flex-1 items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white shadow-md transition-colors hover:bg-blue-800"
+    >
+      <Icon name="mdi:file-document-multiple" class="h-4 w-4" />
+      Minta Harga
+    </a>
+    <a
+      href={waUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-pixel-event="Contact"
+      data-pixel-name="Sticky Chat WA"
+      class="flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-md transition-colors hover:bg-emerald-700"
+    >
+      <Icon name="mdi:whatsapp" class="h-4 w-4" />
+      Chat Sales
+    </a>
+  </div>
+</div>
