@@ -1,46 +1,13 @@
 ---
 import { Icon } from "astro-icon/components";
-import { Image } from "astro:assets";
 import VideoEmbed from "./ui/VideoEmbed.astro";
-import pengirimanNtt from "../assets/images/pengiriman-ntt.jpg";
-import buktiKirim from "../assets/images/bukti-kirim.png";
+import { getLogistik, getStatistik } from "../lib/sanity";
+import { fotoUrl, fotoSrcSet } from "../lib/image";
 
-// DATA ANGKA REKAM JEJAK (STATISTIK UTAMA)
-const stats = [
-  {
-    value: "10+",
-    label: "Kota Dropping Rutin",
-    sub: "Jawa Tengah & Sekitarnya",
-  },
-  {
-    box: "5.000+",
-    label: "Produk Terkirim / Bulan",
-    sub: "Skala Nasional & Lokal",
-  },
-  {
-    box: "100%",
-    label: "Real Gudang & Fisik",
-    sub: "Bukan Dropshipper Tangan Ke-2",
-  },
-];
-
-// DATA AKTIVITAS LOGISTIK UTAMA (DITAMPILKAN DALAM CARD KANAN)
-const logistik = [
-  {
-    title: "Dropping Armada Lokal Harian",
-    wilayah: "Banyumas, Pekuncen, Ajibarang & Sekitarnya",
-    desc: "Distribusi terjadwal langsung ke depan toko ritel dan warung kelontong mitra menggunakan armada pikap internal.",
-    badge: "Dropping Langsung",
-    image: buktiKirim,
-  },
-  {
-    title: "Ekspedisi Cargo Luar Pulau",
-    wilayah: "Sumatera, Kalimantan, Sulawesi hingga NTT",
-    desc: "Pengiriman partai besar menggunakan kargo langganan termurah dengan standar keamanan packing karung berlapis tebal.",
-    badge: "Kargo Nasional",
-    poster: pengirimanNtt,
-  },
-];
+// STATISTIK & LOGISTIK DIAMBIL DARI SANITY (ADMIN PANEL)
+const statistik = await getStatistik();
+const stats = statistik?.stats ?? [];
+const logistik = await getLogistik();
 ---
 
 <section
@@ -76,7 +43,7 @@ const logistik = [
             stats.map((item) => (
               <div class="flex items-center gap-4 p-4 bg-slate-800/40 border border-slate-800 rounded-xl">
                 <div class="text-2xl sm:text-3xl font-black text-blue-400 font-mono shrink-0">
-                  {item.value || item.box}
+                  {item.value}
                 </div>
                 <div class="border-l border-slate-700 pl-4">
                   <h4 class="text-xs sm:text-sm font-bold text-slate-200 leading-tight">
@@ -114,27 +81,35 @@ const logistik = [
                 {/* Container Gambar/Video Pendukung Logistik */}
                 <div class="aspect-[16/10] bg-slate-950 rounded-xl overflow-hidden mb-5 relative flex items-center justify-center border border-slate-800">
                   <span class="absolute z-10 top-3 left-3 text-[10px] font-bold bg-blue-500 text-white px-2 py-0.5 rounded-md uppercase tracking-wider">
-                    {log.badge}
+                    {log.badge ?? ""}
                   </span>
 
                   {log.image ? (
-                    <Image
-                      src={log.image}
-                      alt={`Bukti operasional ${log.title}`}
+                    <img
+                      src={fotoUrl(log.image, 768, 480)}
+                      srcset={
+                        fotoSrcSet(log.image, [480, 768, 1104], 16 / 10) ||
+                        undefined
+                      }
+                      sizes="(min-width: 1024px) 55vw, 100vw"
+                      alt={log.image?.alt || `Bukti operasional ${log.title}`}
                       class="w-full h-full absolute inset-0 object-cover transition-transform duration-500 group-hover:scale-105"
-                      width={log.image.width}
-                      height={log.image.height}
+                      width={768}
+                      height={480}
                       loading="lazy"
+                      decoding="async"
                     />
-                  ) : (
+                  ) : log.videoUrl ? (
                     <div class="w-full h-full absolute inset-0 transition-transform duration-500 group-hover:scale-105">
                       <VideoEmbed
-                        url={log.video}
+                        url={log.videoUrl}
                         title={log.title}
-                        poster={log.poster}
+                        poster={
+                          log.poster ? fotoUrl(log.poster, 960) : undefined
+                        }
                       />
                     </div>
-                  )}
+                  ) : null}
                 </div>
 
                 <h3 class="text-lg font-bold text-slate-100 leading-snug group-hover:text-blue-400 transition-colors">
@@ -148,7 +123,7 @@ const logistik = [
                   <span>{log.wilayah}</span>
                 </div>
                 <p class="mt-4 text-xs leading-relaxed text-slate-400">
-                  {log.desc}
+                  {log.description}
                 </p>
               </div>
 

@@ -1,33 +1,9 @@
 ---
 import { Icon } from "astro-icon/components";
+import { getTestimoni } from "../lib/sanity";
 
-// DATA TESTIMONIAL YANG REALISTIS & AMAT TERPERCAYA DI MATA PEMBELI GROSIR TRADISIONAL / ONLINE
-const testimonials = [
-  {
-    name: "H. B. S.",
-    role: "Pemilik Toko Perabot Grosir",
-    company: "Pelanggan Cargo Luar Jawa",
-    comment:
-      "Awalnya ragu transfer besar untuk kirim ke luar pulau. Ternyata barang dipacking aman banget pakai karung double dan dus lapis tebal. Alat pel dan keset catur aman sampai tujuan tanpa cacat. Margin keuntungan toko saya naik sejak ambil dari tangan pertama.",
-    initials: "BS",
-  },
-  {
-    name: "Ibu S. R.",
-    role: "Agen Lapak Pasar & Grosir Kelontong",
-    company: "Pelanggan Dropping Rutin Banyumas",
-    comment:
-      "Sangat terbantu dengan sistem dropping langsung ke toko. Stok pel karet, sikat, dan sapu di lapak saya selalu aman, tidak pernah putus dari gudang pusat Pekuncen. Kalau ada barang pecah saat pengantaran, adminnya responsif langsung diganti baru.",
-    initials: "SR",
-  },
-  {
-    name: "H. W.",
-    role: "Owner Olshop Perabot Unik",
-    company: "Pelanggan Grosir Volume Jakarta",
-    comment:
-      "Sistem update stok hariannya sangat transparan di grup WhatsApp. Untuk kebutuhan reseller online seperti saya, kontinuitas stok barang unik rumah tangga di sini sangat aman. Klaim after sales-nya tidak berbelit-belit.",
-    initials: "HW",
-  },
-];
+// TESTIMONI DIAMBIL DARI SANITY (ADMIN PANEL)
+const testimonials = await getTestimoni();
 ---
 
 <section
@@ -69,7 +45,7 @@ const testimonials = [
             <div>
               {/* Rating Bintang */}
               <div class="flex items-center text-amber-400" aria-hidden="true">
-                {Array.from({ length: 5 }).map(() => (
+                {Array.from({ length: item.rating ?? 5 }).map(() => (
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     viewBox="0 0 24 24"
@@ -84,7 +60,9 @@ const testimonials = [
                   </svg>
                 ))}
               </div>
-              <span class="sr-only">Penilaian 5 dari 5 bintang</span>
+              <span class="sr-only">
+                Penilaian {item.rating ?? 5} dari 5 bintang
+              </span>
 
               {/* Teks Testimonial: Menghapus tanda kutip ganda karena sudah ada hiasan quote */}
               <blockquote class="mt-4 text-xs sm:text-sm leading-relaxed text-slate-600 font-medium italic relative z-10">

@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
 
+# Panel admin (Sanity Studio) tidak untuk diindeks mesin pencari.
+Disallow: /admin
+
 Sitemap: https://ads.legendaintimakmur.com/sitemap-index.xml

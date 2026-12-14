@@ -1,27 +1,8 @@
 ---
-// DATA FAQ REALISTIS & SESUAI DENGAN ALUR OPERASIONAL LEGENDA INTI MAKMUR
-const faqs = [
-  {
-    id: "faq-1",
-    q: "Berapa minimal order (MOQ) untuk belanja grosir di sini?",
-    a: "Sebagai supplier tangan pertama, kami memberikan minimum order yang sangat ramah bagi toko retail, pasar, maupun reseller. Pembelian tidak harus berskala kontainer. Untuk detail minimal order per dus atau per bal tiap jenis barang, silakan langsung hubungi admin kami.",
-  },
-  {
-    id: "faq-2",
-    q: "Bagaimana sistem pengiriman untuk wilayah Banyumas dan luar pulau?",
-    a: "Untuk wilayah karesidenan Banyumas (Pekuncen, Ajibarang, Purwokerto, dll), kami melayani pengantaran langsung via armada dropping internal kami. Sedangkan untuk luar kota dan luar pulau, barang dikirim via ekspedisi kargo darat/laut langganan dengan tarif paling hemat.",
-  },
-  {
-    id: "faq-3",
-    q: "Apakah packing pengiriman ke luar kota/pulau dijamin aman?",
-    a: "Sangat aman. Kami menerapkan standar packing khusus grosir menggunakan karung double berlapis tebal dan boks kardus yang diikat kuat. Hal ini untuk memastikan produk alat pel, keset, dan perabot plastik tidak pecah atau rusak selama proses perjalanan kargo.",
-  },
-  {
-    id: "faq-4",
-    q: "Bagaimana cara melihat katalog produk terupdate dan daftar harganya?",
-    a: "Anda bisa langsung menekan tombol Masuk Grup WhatsApp di halaman ini atau bergabung ke Saluran grosir resmi kami. Tim admin kami selalu mengupdate ketersediaan stok barang unik dan peralatan rumah tangga setiap hari secara transparan.",
-  },
-];
+import { getFaq } from "../lib/sanity";
+
+// FAQ DIAMBIL DARI SANITY (ADMIN PANEL)
+const faqs = await getFaq();
 
 // JSON-LD untuk optimasi SEO Google FAQ Rich Snippet otomatis
 const faqSchema = {
@@ -29,10 +10,10 @@ const faqSchema = {
   "@type": "FAQPage",
   mainEntity: faqs.map((item) => ({
     "@type": "Question",
-    name: item.q,
+    name: item.question,
     acceptedAnswer: {
       "@type": "Answer",
-      text: item.a,
+      text: item.answer,
     },
   })),
 };
@@ -73,7 +54,7 @@ const faqSchema = {
           faqs.map((item) => (
             <details class="group rounded-2xl border border-slate-200 p-5 transition-all duration-200 open:border-blue-300 open:bg-blue-50/20 open:shadow-sm">
               <summary class="flex cursor-pointer items-center justify-between gap-4 list-none text-base sm:text-lg font-bold text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 rounded-lg select-none">
-                <span>{item.q}</span>
+                <span>{item.question}</span>
 
                 {/* Indikator Panah dengan Optimasi SVG Namespace Standar W3C */}
                 <span
@@ -98,7 +79,7 @@ const faqSchema = {
               </summary>
 
               <p class="mt-4 text-xs sm:text-sm leading-relaxed text-slate-600 border-t border-slate-150 pt-4 font-medium">
-                {item.a}
+                {item.answer}
               </p>
             </details>
           ))

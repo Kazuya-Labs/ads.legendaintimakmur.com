@@ -12,16 +12,29 @@
     "astro": "astro"
   },
   "dependencies": {
+    "@astrojs/react": "5.0.7",
     "@astrojs/sitemap": "^3.7.3",
+    "@sanity/astro": "^4.1.2",
+    "@sanity/client": "^8.11.0",
+    "@sanity/image-url": "^2.2.0",
+    "@sanity/orderable-document-list": "^3.0.2",
     "@tailwindcss/vite": "^4.3.0",
     "astro": "^6.3.2",
     "astro-icon": "^1.1.5",
     "prettier": "^3.8.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-is": "^19.3.1",
+    "sanity": "^7.0.0",
     "sharp": "^0.34.5",
+    "styled-components": "^6.7.0",
     "tailwindcss": "^4.3.0"
   },
   "devDependencies": {
     "@iconify-json/mdi": "^1.2.3",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/react-is": "^19",
     "prettier-plugin-astro": "^0.14.1"
   }
 }
