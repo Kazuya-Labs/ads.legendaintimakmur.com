@@ -13,15 +13,30 @@ import CtaFix from "../components/CtaFix.astro"; // Komponen Floating WhatsApp B
 import DokumentasiGudang from "../components/Dokumentasi_gudang.astro";
 import TrustBar from "../components/TrustBar.astro";
 import StickyCta from "../components/StickyCta.astro";
+import { getProduk } from "../lib/sanity";
 
 // VARIABEL GLOBAL (Dapat diturunkan ke komponen anak jika diperlukan via Props)
 const whatsapp = "6282221155363";
+const products = await getProduk();
+const site = Astro.site?.href ?? "https://ads.legendaintimakmur.com/";
+const itemListSchema = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  name: "Kategori Produk Grosir Legenda Inti Makmur",
+  itemListElement: products.map((product, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    name: product.title,
+    url: new URL(`/produk/${product.slug}/`, site).href,
+  })),
+};
 ---
 
 <Layout
   title="Supplier Alat Kebersihan & Perabot Tangan Pertama di Banyumas | PT Legenda Inti Makmur"
   description="Supplier & grosir tangan pertama alat pel, keset, dan perabot unik di Pekuncen, Banyumas. Stok melimpah, siap kirim kargo nasional. Join grup grosir sekarang!"
-  canonicalURL={String(Astro.url)}
+  canonicalURL={new URL("/", site).href}
+  schema={itemListSchema}
 >
   <!-- Komponen Navigasi Utama -->
   <Navbar />

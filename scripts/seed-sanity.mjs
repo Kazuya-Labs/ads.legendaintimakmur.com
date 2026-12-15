@@ -72,34 +72,50 @@ const produkList = [
     file: "pelLegendaIntiMakmurnew.jpg",
     alt: "Alat pel dan perlengkapan kebersihan grosir Legenda Inti Makmur",
     title: "Cleaning Equipment",
+    slug: "alat-kebersihan-grosir",
     subtitle: "Alat Kebersihan Rumah & Industri",
     description:
       "Aneka model alat pel lantai (pel karet, pel putar), sikat toilet, dan sapu dengan durabilitas tinggi untuk supply toko ritel maupun vendor cleaning service.",
+    seoTitle: "Grosir Alat Kebersihan Banyumas",
+    seoDescription:
+      "Supplier grosir alat pel, sapu, dan sikat toilet tangan pertama di Pekuncen Banyumas. Stok melimpah, harga kompetitif, kirim nasional.",
   },
   {
     file: "cakarNew.jpg",
     alt: "Cakar taman plastik kokoh untuk kebersihan rumah",
     title: "Cakar Taman",
+    slug: "cakar-taman-plastik",
     subtitle: "Tekstil Kebersihan Rumah Tangga",
     description:
       "Cakar Taman multifungsi berbahan plastik kokoh untuk mengumpulkan sampah daun atau menggemburkan tanah dengan mudah.",
+    seoTitle: "Grosir Cakar Taman Plastik Banyumas",
+    seoDescription:
+      "Cakar taman plastik kokoh untuk toko perabot dan grosir. Supplier tangan pertama dari Pekuncen Banyumas, siap kirim ke seluruh Indonesia.",
   },
   {
     file: "gantunganBaju.jpg",
     alt: "Gantungan baju dan perabot rumah tangga unik",
     title: "Houseware & Barang Unik",
+    slug: "houseware-perabot-unik",
     subtitle: "Perabot Praktis & Pernak-Pernik Inovatif",
     description:
       "Peralatan rumah tangga fungsional, gantungan baju, rak bumbu minimalis, dan perabot unik yang selalu viral di media sosial.",
+    seoTitle: "Grosir Houseware & Perabot Unik",
+    seoDescription:
+      "Grosir gantungan baju, rak bumbu, dan perabot rumah tangga unik tangan pertama. Cocok untuk toko, reseller, dan olshop. Kirim nasional.",
   },
   {
     file: "tumpukan-ember.jpg",
     alt: "Gagang fiber PVC dan tumpukan ember untuk pengrajin",
     title:
       "Gagang Stick Handle Perlengkapan Pengrajin Sapu,Pel Dan Kebutuhan lain yang menggunakan gagang fiber PVC",
+    slug: "gagang-stick-fiber-pvc",
     subtitle: "Wadah & Kontainer Rumah Tangga",
     description:
       "Kami melayani Partai besar dan industri kecil para pengrajin sapu,pel lantai, sikat dorong,wiper air,garuk daun yang menggunakan stik, tongkat Handel gagang pipa fiber PVC untuk pegangan kualitas kuat tebal,tahan air anti karat dan anti penyok, keras lurus anti bengkok ",
+    seoTitle: "Grosir Gagang Stick Fiber PVC",
+    seoDescription:
+      "Supplier gagang stick fiber PVC untuk pengrajin sapu, pel, sikat dorong, dan wiper. Kuat, anti karat, lurus. Partai besar dari Banyumas.",
   },
 ];
 
@@ -252,8 +268,11 @@ async function main() {
       _type: "produk",
       orderRank: rank(index),
       title: item.title,
+      slug: { _type: "slug", current: item.slug },
       subtitle: item.subtitle,
       description: item.description,
+      seoTitle: item.seoTitle,
+      seoDescription: item.seoDescription,
       image: imageField(assetId, item.alt),
       isPublished: true,
     });

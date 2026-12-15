@@ -4,6 +4,9 @@ interface Props {
   description: string;
   image?: string;
   canonicalURL?: string;
+  ogType?: string;
+  noindex?: boolean;
+  schema?: Record<string, unknown> | Array<Record<string, unknown>>;
 }
 
 import "../styles/global.css";
@@ -13,52 +16,90 @@ const {
   description,
   image = "/og-image.png",
   canonicalURL = Astro.url.href,
+  ogType = "website",
+  noindex = false,
+  schema,
 } = Astro.props;
 
-const absoluteImageUrl = new URL(image, Astro.url.origin).href;
+const siteUrl = Astro.site?.href ?? "https://ads.legendaintimakmur.com/";
+const absoluteImageUrl = new URL(image, Astro.url).href;
+const canonical = new URL(canonicalURL, Astro.url).href;
 
-// JSON-LD: Data terstruktur lokal untuk optimasi SEO Google (Organization + LocalBusiness)
-const localBusinessSchema = {
+// JSON-LD dasar: identitas bisnis + website (dipakai semua halaman).
+const businessSchema = {
   "@context": "https://schema.org",
-  "@type": "LocalBusiness",
-  "@id": "https://ads.legendaintimakmur.com/#organization",
-  name: "PT Legenda Inti Makmur",
-  description:
-    "Supplier & grosir tangan pertama alat kebersihan dan perabot rumah tangga di Pekuncen, Banyumas. Melayani pengiriman kargo nasional.",
-  url: "https://ads.legendaintimakmur.com",
-  image: absoluteImageUrl,
-  logo: "https://ads.legendaintimakmur.com/og-image.png",
-  telephone: "+6282221155363",
-  priceRange: "Rp",
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: "Jl. Kantil No.10, Legok, Pekuncen",
-    addressLocality: "Kecamatan Pekuncen",
-    addressRegion: "Kabupaten Banyumas",
-    postalCode: "53164",
-    addressCountry: "ID",
-  },
-  geo: {
-    "@type": "GeoCoordinates",
-    latitude: -7.379366,
-    longitude: 109.082045,
-  },
-  openingHoursSpecification: {
-    "@type": "OpeningHoursSpecification",
-    dayOfWeek: [
-      "Monday",
-      "Tuesday",
-      "Wednesday",
-      "Thursday",
-      "Friday",
-      "Saturday",
-    ],
-    opens: "08:00",
-    closes: "17:00",
-  },
-  areaServed: "Indonesia",
-  sameAs: ["https://whatsapp.com/channel/0029Vb4TIMyElagsK3Rnjh2L"],
+  "@graph": [
+    {
+      "@type": ["Organization", "LocalBusiness", "WholesaleStore"],
+      "@id": new URL("#business", siteUrl).href,
+      name: "PT Legenda Inti Makmur",
+      description:
+        "Supplier & grosir tangan pertama alat kebersihan dan perabot rumah tangga di Pekuncen, Banyumas. Melayani pengiriman kargo nasional.",
+      url: siteUrl,
+      image: new URL("/og-image.jpg", siteUrl).href,
+      logo: {
+        "@type": "ImageObject",
+        url: new URL("/favicon.svg", siteUrl).href,
+      },
+      telephone: "+6282221155363",
+      priceRange: "Rp",
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "Jl. Kantil No.10, Legok, Pekuncen",
+        addressLocality: "Kecamatan Pekuncen",
+        addressRegion: "Kabupaten Banyumas",
+        postalCode: "53164",
+        addressCountry: "ID",
+      },
+      geo: {
+        "@type": "GeoCoordinates",
+        latitude: -7.379366,
+        longitude: 109.082045,
+      },
+      openingHoursSpecification: {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: [
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday",
+        ],
+        opens: "08:00",
+        closes: "17:00",
+      },
+      areaServed: {
+        "@type": "Country",
+        name: "Indonesia",
+      },
+      sameAs: [
+        "https://whatsapp.com/channel/0029Vb4TIMyElagsK3Rnjh2L",
+        "https://google.com/maps/place/Legenda+inti+makmur/@-7.379366,109.082045,15z",
+      ],
+      contactPoint: {
+        "@type": "ContactPoint",
+        telephone: "+6282221155363",
+        contactType: "sales",
+        areaServed: "ID",
+        availableLanguage: ["id"],
+      },
+    },
+    {
+      "@type": "WebSite",
+      "@id": new URL("#website", siteUrl).href,
+      url: siteUrl,
+      name: "PT Legenda Inti Makmur",
+      inLanguage: "id-ID",
+      publisher: { "@id": new URL("#business", siteUrl).href },
+    },
+  ],
 };
+
+const schemas = [
+  businessSchema,
+  ...(schema ? (Array.isArray(schema) ? schema : [schema]) : []),
+];
 ---
 
 <!doctype html>
@@ -70,11 +111,12 @@ const localBusinessSchema = {
     <meta name="generator" content={Astro.generator} />
     <meta name="theme-color" content="#1d4ed8" />
 
-    <!-- Data Terstruktur SEO Lokal (Organization & LocalBusiness) -->
-    <script
-      type="application/ld+json"
-      set:html={JSON.stringify(localBusinessSchema)}
-    />
+    <!-- Data Terstruktur SEO -->
+    {
+      schemas.map((item) => (
+        <script type="application/ld+json" set:html={JSON.stringify(item)} />
+      ))
+    }
 
     <!-- Favicon & Icons Resmi -->
     <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
@@ -86,29 +128,27 @@ const localBusinessSchema = {
     <!-- SEO Utama -->
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
     <meta
-      name="keywords"
-      content="PT Legenda Inti Makmur, Nagata, alat kebersihan, perabotan plastik, pabrik plastik Banyumas, solusi kebersihan rumah"
+      name="robots"
+      content={noindex
+        ? "noindex, nofollow"
+        : "index, follow, max-image-preview:large"}
     />
-    <link rel="canonical" href={canonicalURL} />
-    <meta name="robots" content="index, follow" />
 
     <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonical} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={absoluteImageUrl} />
     <meta property="og:image:alt" content={`Gambar pratinjau untuk ${title}`} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:type" content="image/png" />
     <meta property="og:locale" content="id_ID" />
     <meta property="og:site_name" content="PT Legenda Inti Makmur" />
 
     <!-- Twitter Cards -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content={canonicalURL} />
+    <meta name="twitter:url" content={canonical} />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={absoluteImageUrl} />

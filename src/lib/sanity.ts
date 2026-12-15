@@ -15,9 +15,26 @@ export interface SanityImage {
 export interface Produk {
   _id: string;
   title: string;
+  slug: string;
   subtitle?: string;
   description: string;
+  seoTitle?: string;
+  seoDescription?: string;
   image: SanityImage;
+}
+
+export function slugifyProduk(value: string): string {
+  return (
+    value
+      .toLowerCase()
+      .normalize("NFKD")
+      .replace(/[^a-z0-9\s-]/g, "")
+      .trim()
+      .replace(/\s+/g, "-")
+      .replace(/-+/g, "-")
+      .slice(0, 80)
+      .replace(/^-|-$/g, "") || "produk"
+  );
 }
 
 export interface Testimoni {
@@ -70,8 +87,11 @@ export interface Faq {
 const PRODUK_QUERY = `*[_type == "produk" && isPublished == true] | order(orderRank asc, _createdAt asc) {
   _id,
   title,
+  "slug": slug.current,
   subtitle,
   description,
+  seoTitle,
+  seoDescription,
   image
 }`;
 
@@ -124,8 +144,33 @@ const FAQ_QUERY = `*[_type == "faq" && isPublished == true] | order(orderRank as
 // FETCHER
 // ============================================================
 
+const SLUG_FALLBACK: Record<string, string> = {
+  "produk-1": "alat-kebersihan-grosir",
+  "produk-2": "cakar-taman-plastik",
+  "produk-3": "houseware-perabot-unik",
+  "produk-4": "gagang-stick-fiber-pvc",
+};
+
+function withSlugFallback(items: Produk[]): Produk[] {
+  return items.map((item) => ({
+    ...item,
+    slug: item.slug || SLUG_FALLBACK[item._id] || slugifyProduk(item.title),
+  }));
+}
+
 export async function getProduk(): Promise<Produk[]> {
-  return sanityClient.fetch(PRODUK_QUERY);
+  const items = await sanityClient.fetch<Produk[]>(PRODUK_QUERY);
+  return withSlugFallback(items);
+}
+
+export async function getProdukBySlug(slug: string): Promise<Produk | null> {
+  const items = await getProduk();
+  return items.find((item) => item.slug === slug) ?? null;
+}
+
+export async function getProdukSlugs(): Promise<string[]> {
+  const items = await getProduk();
+  return items.map((item) => item.slug);
 }
 
 export async function getTestimoni(): Promise<Testimoni[]> {

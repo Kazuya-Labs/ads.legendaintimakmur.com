@@ -35,8 +35,8 @@ export default defineConfig({
     react(),
     icon(),
     sitemap({
-      // Panel admin tidak boleh masuk sitemap.
-      filter: (page) => !page.includes("/admin"),
+      // Panel admin dan halaman 404 tidak boleh masuk sitemap.
+      filter: (page) => !page.includes("/admin") && !page.endsWith("/404/"),
     }),
   ],
 });
